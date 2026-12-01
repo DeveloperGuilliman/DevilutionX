@@ -88,7 +88,6 @@ set(libdevilutionx_SRCS
   levels/themes.cpp
   levels/tile_properties.cpp
   levels/town.cpp
-  levels/town_data.cpp
   levels/trigs.cpp
 
   lua/autocomplete.cpp
@@ -111,6 +110,7 @@ set(libdevilutionx_SRCS
   lua/modules/dev/search.cpp
   lua/modules/dev/towners.cpp
   lua/modules/floatingnumbers.cpp
+  lua/modules/game.cpp
   lua/modules/i18n.cpp
   lua/modules/items.cpp
   lua/modules/log.cpp
@@ -119,6 +119,7 @@ set(libdevilutionx_SRCS
   lua/modules/render.cpp
   lua/modules/system.cpp
   lua/modules/towners.cpp
+  lua/modules/towns.cpp
   lua/repl.cpp
 
   monsters/validation.cpp
@@ -257,6 +258,7 @@ add_devilutionx_object_library(libdevilutionx_control
   control/control_gold.cpp
   control/control_infobox.cpp
   control/control_panel.cpp
+  control/control_text_prompt.cpp
 )
 target_link_dependencies(libdevilutionx_control
   PUBLIC
@@ -398,6 +400,13 @@ target_link_dependencies(libdevilutionx_game_mode PRIVATE
   libdevilutionx_options
 )
 
+add_devilutionx_object_library(libdevilutionx_town_data
+  levels/town_data.cpp
+)
+target_link_dependencies(libdevilutionx_town_data PUBLIC
+  libdevilutionx_log
+)
+
 add_devilutionx_object_library(libdevilutionx_dun_tile_data
   levels/dun_tile_data.cpp
   levels/reencode_dun_cels.cpp
@@ -406,6 +415,7 @@ target_link_dependencies(libdevilutionx_dun_tile_data PUBLIC
   tl
   unordered_dense::unordered_dense
   libdevilutionx_assets
+  libdevilutionx_town_data
   PRIVATE
   libdevilutionx_format_int
   libdevilutionx_sdl2_to_1_2_backports
@@ -610,7 +620,9 @@ target_sources(libdevilutionx_log INTERFACE $<TARGET_OBJECTS:libdevilutionx_stri
 
 add_devilutionx_object_library(libdevilutionx_level_objects
   tables/objdat.cpp
+  tables/shrinedat.cpp
   objects.cpp
+  shrines.cpp
 )
 target_link_dependencies(libdevilutionx_level_objects PUBLIC
   DevilutionX::SDL
