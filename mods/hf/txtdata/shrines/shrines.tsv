@@ -4,25 +4,25 @@ ShrineHidden	Hidden	RandomItemMaxDurabilityChange	-10	10	Null	Activator									
 ShrineGloomy	Gloomy	ArmorClassChange	2	2	Null	Activator	MaxDamageChange	-1	-1	Null	Activator						Single	DTYPE_TOWN	DTYPE_CRYPT		Those who defend seldom attack				
 ShrineWeird	Weird	MaxDamageChange	1	1	Null	Activator											Single	DTYPE_TOWN	DTYPE_CRYPT		The sword of justice is swift and sharp				
 ShrineMagical	Magical	OperatePlayerCastSpellFromPlayer	2	0	ManaShield	Activator											Any	DTYPE_TOWN	DTYPE_CRYPT		While the spirit is vigilant the body thrives				
-ShrineStone	Stone	StavesChargesChange	100	0	Null	Activator											Any	DTYPE_TOWN	DTYPE_CRYPT		The powers of mana refocused renews				
-ShrineReligious	Religious	ItemsDurabilityChange	100	0	Null	Activator											Any	DTYPE_TOWN	DTYPE_CRYPT		Time cannot diminish the power of steel				
+ShrineStone	Stone	StavesRestoreCharges	100	0	Null	Activator											Any	DTYPE_TOWN	DTYPE_CRYPT		The powers of mana refocused renews				
+ShrineReligious	Religious	ItemsRestoreDurability	100	0	Null	Activator											Any	DTYPE_TOWN	DTYPE_CRYPT		Time cannot diminish the power of steel				
 ShrineEnchanted	Enchanted	RandomSpellLevelChange	-1	1	Null	Activator											Any	DTYPE_CATHEDRAL	DTYPE_CATACOMBS		Magic is not always what it seems to be				
 ShrineThaumaturgic	Thaumaturgic	RefillsChests	100	0	Null	All											Single	DTYPE_TOWN	DTYPE_CRYPT	UnavailableRandom	What once was opened now is closed				
-ShrineFascinating	Fascinating	ChangeSpellLevel	2	2	Firebolt	Activator	MagicAttributeChange	-2	-2	Null	Activator						Any	DTYPE_TOWN	DTYPE_CRYPT	Crippling	Intensity comes at the cost of wisdom				
+ShrineFascinating	Fascinating	ChangeSpellLevel	2	2	Firebolt	Activator	ManaBaseReduction	10	0	Null	Activator						Any	DTYPE_TOWN	DTYPE_CRYPT	Crippling	Intensity comes at the cost of wisdom				
 ShrineCryptic	Cryptic	OperatePlayerCastSpellFromPlayer	2	0	Nova	All	RestoreLifeAndMana	0	100	Null	Activator						Any	DTYPE_TOWN	DTYPE_CRYPT		Arcane power brings destruction				
 ShrineMagicaL2	Magical	OperatePlayerCastSpellFromPlayer	2	0	ManaShield	Activator											Any	DTYPE_TOWN	DTYPE_CRYPT		While the spirit is vigilant the body thrives				
 ShrineEldritch	Eldritch	TransformPotionsToRejuvenation	100	0	Null	Activator											Any	DTYPE_TOWN	DTYPE_CRYPT		Crimson and Azure become as the sun				
 ShrineEerie	Eerie	MagicAttributeChange	2	2	Null	Activator											Any	DTYPE_TOWN	DTYPE_CRYPT		Knowledge and wisdom at the cost of self				
 ShrineDivine	Divine	CreateManaOrRejuvPotions	4	1	Null	Activator	CreateLifeOrRejuvPotions	4	1	Null	Activator	RestoreLifeAndMana	100	100	Null	Activator	Any	DTYPE_TOWN	DTYPE_CRYPT		Drink and be refreshed				
 ShrineHoly	Holy	OperatePlayerCastSpellFromPlayerTowardZero	2	0	Phasing	All											Any	DTYPE_TOWN	DTYPE_CRYPT		Wherever you go, there you are				
-ShrineSacred	Sacred	ChangeSpellLevel	2	2	ChargedBolt	Activator	MagicAttributeChange	-2	-2	Null	Activator						Any	DTYPE_TOWN	DTYPE_CRYPT	Crippling	Energy comes at the cost of wisdom				
+ShrineSacred	Sacred	ChangeSpellLevel	2	2	ChargedBolt	Activator	ManaBaseReduction	10	0	Null	Activator						Any	DTYPE_TOWN	DTYPE_CRYPT	Crippling	Energy comes at the cost of wisdom				
 ShrineSpiritual	Spiritual	FillEmptySlotsGold	5	10	Null	Activator											Any	DTYPE_TOWN	DTYPE_CRYPT		Riches abound when least expected				
 ShrineSpooky	Spooky	RestoreLifeAndMana	100	100	Null	Others											Multi	DTYPE_TOWN	DTYPE_CRYPT		Where avarice fails, patience gains reward				Blessed by a benevolent companion!
 ShrineAbandoned	Abandoned	DexterityAttributeChange	2	2	Null	Activator											Any	DTYPE_TOWN	DTYPE_CRYPT		The hands of men may be guided by fate				
 ShrineCreepy	Creepy	StrengthAttributeChange	2	2	Null	Activator											Any	DTYPE_TOWN	DTYPE_CRYPT		Strength is bolstered by heavenly faith				
 ShrineQuiet	Quiet	VitalityAttributeChange	2	2	Null	Activator											Any	DTYPE_TOWN	DTYPE_CRYPT		The essence of life flows from within				
 ShrineSecluded	Secluded	RevealMap	0	0	Null	Activator											Any	DTYPE_TOWN	DTYPE_CRYPT		The way is made clear when viewed from above				
-ShrineOrnate	Ornate	ChangeSpellLevel	2	2	HolyBolt	Activator	MagicAttributeChange	-2	-2	Null	Activator						Any	DTYPE_TOWN	DTYPE_CRYPT	Crippling	Salvation comes at the cost of wisdom				
+ShrineOrnate	Ornate	ChangeSpellLevel	2	2	HolyBolt	Activator	ManaBaseReduction	10	0	Null	Activator						Any	DTYPE_TOWN	DTYPE_CRYPT	Crippling	Salvation comes at the cost of wisdom				
 ShrineGlimmering	Glimmering	IdentifyItems	0	0	Null	Activator											Any	DTYPE_TOWN	DTYPE_CRYPT		Mysteries are revealed in the light of reason				
 ShrineTainted	Tainted	RandomAttributeChange	1	-1	Null	Others											Multi	DTYPE_TOWN	DTYPE_CRYPT		Those who are last may yet be first				Generosity brings its own rewards
 ShrineOily	Oily	PreferredAttributeChange	2	1	Null	Activator	CastFirewallTrap	2	2	Null	All						Any	DTYPE_TOWN	DTYPE_CRYPT		That which does not kill you...				
@@ -32,9 +32,4 @@ ShrineSparkling	Sparkling	ExperiencePerDungeonLevel	1000	1000	Null	Activator	Cas
 ShrineTown	Town	OperatePlayerCastSpellFromShrine	0	0	TownPortal	Activator											Any	DTYPE_TOWN	DTYPE_CRYPT		There's no place like home.				
 ShrineShimmering	Shimmering	RestoreLifeAndMana	0	100	Null	Activator											Any	DTYPE_TOWN	DTYPE_CRYPT		Spiritual energy is restored.				
 ShrineSolar	Solar	LocalHourAttributeChange	2	2	Null	Activator											Single	DTYPE_TOWN	DTYPE_CRYPT		You feel more agile.	You feel stronger.	You feel wiser.	You feel refreshed.	
-ShrineMurphys	Murphy's	BreakItemOrTakeGold	-2	-3	Null	Activator											Any	DTYPE_TOWN	DTYPE_CRYPT	Crippling	That which can break will.				
-ShrineThorny	Thorny	AllPlayersCastSpellFromPlayer	1	4	Reflect	All	RestoreLifeAndMana	50	0	Null	Others						Any	DTYPE_TOWN	DTYPE_CRYPT		Invisible thorns bloom where the cautious traveler walks				He who strikes the plants bleeds by his own hand
-ShrineClay	Clay	OperatePlayerCastSpellFromShrine	3	1	Golem	Activator											Any	DTYPE_TOWN	DTYPE_CRYPT		The earth itself rises to march				
-ShrineEmber	Ember	OperatePlayerCastSpellFromShrine	2	2	RingOfFire	All	CreateManaOrRejuvPotions	0	-1	Null	Activator						Any	DTYPE_TOWN	DTYPE_CRYPT		That which burns leaves it essence in the ashes				
-ShrineVanguard	Vanguard	ItemsDurabilityChange	100	0	Null	Others	StavesChargesChange	100	0	Null	Others						Multi	DTYPE_TOWN	DTYPE_CRYPT		A true smith sharpens the weapons of his brothers first				New temper enters your weapons
-ShrineTribute	Tribute	RandomAttributeChange	1	0	Null	Activator	RandomAttributeChange	2	1	Null	Activator						Any	DTYPE_TOWN	DTYPE_CRYPT		One measure for the giver, abundance for his brethren				Grace falls upon the companions of the humble
+ShrineMurphys	Murphy's	BreakItemOrTakeGold	-200	-300	Null	Activator											Any	DTYPE_TOWN	DTYPE_CRYPT	Crippling	That which can break will.				

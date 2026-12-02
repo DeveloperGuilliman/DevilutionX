@@ -664,8 +664,7 @@ public:
 				tmac -= (monsterArmor * playerCombatData.meleeArmorPiercingBonus).whole();
 			}
 		}
-		if (tmac < 0)
-			tmac = 0;
+		tmac = std::max(tmac, 0);
 
 		return tmac;
 	}

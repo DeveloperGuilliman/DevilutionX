@@ -56,7 +56,7 @@ enum class PlayerClassFlag : uint16_t {
 	MartialArts = 1 << 7,
 	StaffBlock = 1 << 8,
 	OneHandBlock = 1 << 9,
-	
+
 	Last = OneHandBlock
 	// clang-format on
 };

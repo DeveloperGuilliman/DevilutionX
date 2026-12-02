@@ -49,7 +49,7 @@
 #endif
 
 // Emscripten: ASYNCIFY does not support unwinding across threads, so loading must happen on the main thread.
-#if defined(__EMSCRIPTEN__)
+#if defined(__EMSCRIPTEN__) || defined(__wii__)
 #define LOAD_ON_MAIN_THREAD
 #endif
 
@@ -656,8 +656,7 @@ void IncProgress(uint32_t steps)
 		return;
 	const uint32_t prevProgress = sgdwProgress;
 	sgdwProgress += ProgressStepSize * steps;
-	if (sgdwProgress > MaxProgress)
-		sgdwProgress = MaxProgress;
+	sgdwProgress = std::min(sgdwProgress, MaxProgress);
 	if (!HeadlessMode && sgdwProgress != prevProgress) {
 		SDL_Event event;
 		CustomEventToSdlEvent(event, WM_PROGRESS);

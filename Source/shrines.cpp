@@ -74,19 +74,14 @@ namespace {
 	N_("Murphy's"),
 };
 
-int ClampU8NotZero(const int v)
-{
-	return std::clamp(v, 1, 255);
-}
-
 uint8_t ClampMaxSpellLevel(const int v)
 {
 	return static_cast<uint8_t>(std::clamp(v, 0, static_cast<int>(MaxSpellLevel)));
 }
 
-int PercentOrFraction(int v, int factor)
+int PercentModifier(int v, int factor)
 {
-	return (factor < 0) ? (v / (-factor)) : (v * factor / 100);
+	return (factor < 0) ? (v * -100 / factor) : (v * factor / 100);
 }
 
 int ValueFromInterval(DiabloGenerator &rng, const ShrineEffect &shrineEffect)
@@ -186,8 +181,8 @@ ShrineMessage ShrineEffectRandomAttributeChange(DiabloGenerator &rng, Player &op
  */
 ShrineMessage ShrineEffectRandomItemMaxDurabilityChange(DiabloGenerator &rng, Player &operatePlayer, const Point spawnPosition, const ShrineEffect &shrineEffect)
 {
-	const int otherItemsDurabilityChange = shrineEffect.param2;
-	const int randomItemDurabilityChange = shrineEffect.param1 - otherItemsDurabilityChange;
+	const int otherItemsMaxDurabilityChange = shrineEffect.param2;
+	const int randomItemMaxDurabilityChange = shrineEffect.param1 - otherItemsMaxDurabilityChange;
 	Player &player = *MyPlayer;
 
 	int cnt = 0;
@@ -197,18 +192,9 @@ ShrineMessage ShrineEffectRandomItemMaxDurabilityChange(DiabloGenerator &rng, Pl
 	}
 	if (cnt > 0) {
 		for (auto &item : player.InvBody) {
-			if (!item.isEmpty()
-			    && item._iMaxDur != DUR_INDESTRUCTIBLE
-			    && item._iMaxDur != 0) {
-				item._iDurability += otherItemsDurabilityChange;
-				item._iMaxDur += otherItemsDurabilityChange;
-				if (item._iDurability > item._iMaxDur)
-					item._iDurability = item._iMaxDur;
-				if (item._iDurability <= 0)
-					item._iDurability = 1;
-				if (item._iMaxDur <= 0)
-					item._iMaxDur = 1;
-				// TODO: Check if here it should clamp the max durability so the item doesn't become indestructible
+			if (!item.isEmpty() && item._iMaxDur != DUR_INDESTRUCTIBLE && item._iMaxDur != 0) {
+				item._iMaxDur = std::clamp(item._iMaxDur + otherItemsMaxDurabilityChange, 1, DUR_INDESTRUCTIBLE);
+				item._iDurability = std::clamp(item._iDurability + otherItemsMaxDurabilityChange, 1, item._iMaxDur);
 			}
 		}
 		while (true) {
@@ -223,16 +209,8 @@ ShrineMessage ShrineEffectRandomItemMaxDurabilityChange(DiabloGenerator &rng, Pl
 			const int r = rng.generateRnd(NUM_INVLOC);
 			if (player.InvBody[r].isEmpty() || player.InvBody[r]._iMaxDur == DUR_INDESTRUCTIBLE || player.InvBody[r]._iMaxDur == 0)
 				continue;
-
-			player.InvBody[r]._iDurability += randomItemDurabilityChange;
-			player.InvBody[r]._iMaxDur += randomItemDurabilityChange;
-			if (player.InvBody[r]._iDurability > player.InvBody[r]._iMaxDur)
-				player.InvBody[r]._iDurability = player.InvBody[r]._iMaxDur;
-			if (player.InvBody[r]._iDurability <= 0)
-				player.InvBody[r]._iDurability = 1;
-			if (player.InvBody[r]._iMaxDur <= 0)
-				player.InvBody[r]._iMaxDur = 1;
-			// TODO: Check if here it should clamp the max durability so the item doesn't become indestructible
+			player.InvBody[r]._iMaxDur = std::clamp(player.InvBody[r]._iMaxDur + randomItemMaxDurabilityChange, 1, DUR_INDESTRUCTIBLE);
+			player.InvBody[r]._iDurability = std::clamp(player.InvBody[r]._iDurability + randomItemMaxDurabilityChange, 1, player.InvBody[r]._iMaxDur);
 			break;
 		}
 	}
@@ -260,7 +238,7 @@ ShrineMessage ShrineEffectArmorClassChange(DiabloGenerator &rng, Player &operate
 		case ItemType::LightArmor:
 		case ItemType::MediumArmor:
 		case ItemType::HeavyArmor:
-			item._iAC = ClampU8NotZero(item._iAC + ValueFromInterval(rng, shrineEffect));
+			item._iAC = std::clamp(item._iAC + ValueFromInterval(rng, shrineEffect), 1, 255);
 			break;
 		default:
 			break;
@@ -297,8 +275,7 @@ ShrineMessage ShrineEffectMinDamageChange(DiabloGenerator &rng, Player &operateP
 	auto bumpDam = [&](Item &item) {
 		const int minDam = static_cast<int>(item._iMinDam);
 		const int maxDam = static_cast<int>(item._iMaxDam);
-		const int minDamChanged = ClampU8NotZero(minDam + ValueFromInterval(rng, shrineEffect));
-		item._iMinDam = std::min(minDamChanged, maxDam);
+		item._iMinDam = std::clamp(minDam + ValueFromInterval(rng, shrineEffect), 1, maxDam);
 	};
 
 	Player &player = *MyPlayer;
@@ -346,8 +323,7 @@ ShrineMessage ShrineEffectMaxDamageChange(DiabloGenerator &rng, Player &operateP
 	auto bumpDam = [&](Item &item) {
 		const int minDam = static_cast<int>(item._iMinDam);
 		const int maxDam = static_cast<int>(item._iMaxDam);
-		const int maxDamChanged = ClampU8NotZero(maxDam + ValueFromInterval(rng, shrineEffect));
-		item._iMaxDam = std::max(maxDamChanged, minDam);
+		item._iMaxDam = std::clamp(maxDam + ValueFromInterval(rng, shrineEffect), minDam, 255);
 	};
 
 	Player &player = *MyPlayer;
@@ -373,8 +349,8 @@ ShrineMessage ShrineEffectMaxDamageChange(DiabloGenerator &rng, Player &operateP
  * @param operatePlayer The player that activated the shrine
  * @param spawnPosition Unused
  * @param shrineEffect.spellId Spell that the player will cast
- * @param shrineEffect.param1 Damage multiplier per dungeon level
- * @param shrineEffect.param2 Damage add per dungeon level
+ * @param shrineEffect.param1 Spell level multiplier per level type
+ * @param shrineEffect.param2 Spell level add per level type
  * @return ShrineMessage::ShrineMessageDefault
  */
 ShrineMessage ShrineEffectOperatePlayerCastSpellFromPlayer(DiabloGenerator &rng, Player &operatePlayer, const Point spawnPosition, const ShrineEffect &shrineEffect)
@@ -396,8 +372,8 @@ ShrineMessage ShrineEffectOperatePlayerCastSpellFromPlayer(DiabloGenerator &rng,
  * @param operatePlayer The player that activated the shrine
  * @param spawnPosition Unused
  * @param shrineEffect.spellId Spell that the player will cast
- * @param shrineEffect.param1 Damage multiplier per dungeon level
- * @param shrineEffect.param2 Damage add per dungeon level
+ * @param shrineEffect.param1 Spell level multiplier per level type
+ * @param shrineEffect.param2 Spell level add per level type
  * @return ShrineMessage::ShrineMessageDefault
  */
 ShrineMessage ShrineEffectOtherPlayersCastSpellFromPlayer(DiabloGenerator &rng, Player &operatePlayer, const Point spawnPosition, const ShrineEffect &shrineEffect)
@@ -425,8 +401,8 @@ ShrineMessage ShrineEffectOtherPlayersCastSpellFromPlayer(DiabloGenerator &rng, 
  * @param operatePlayer The player that activated the shrine
  * @param spawnPosition Unused
  * @param shrineEffect.spellId Spell that the player will cast
- * @param shrineEffect.param1 Damage multiplier per dungeon level
- * @param shrineEffect.param2 Damage add per dungeon level
+ * @param shrineEffect.param1 Spell level multiplier per level type
+ * @param shrineEffect.param2 Spell level add per level type
  * @return ShrineMessage::ShrineMessageDefault
  */
 ShrineMessage ShrineEffectAllPlayersCastSpellFromPlayer(DiabloGenerator &rng, Player &operatePlayer, const Point spawnPosition, const ShrineEffect &shrineEffect)
@@ -453,21 +429,22 @@ ShrineMessage ShrineEffectAllPlayersCastSpellFromPlayer(DiabloGenerator &rng, Pl
  * @param rng Unused
  * @param operatePlayer The player that activated the shrine
  * @param spawnPosition Unused
- * @param shrineEffect.param1 % (positive values) or fraction (negative values) of charges to add
- * @param shrineEffect.param2 % (positive values) or fraction (negative values) of charges to substract
+ * @param shrineEffect.param1 % (positive values) or inverse % (negative values) of charges to add
  * @return ShrineMessage::ShrineMessageDefault
  */
-ShrineMessage ShrineEffectStavesChargesChange(DiabloGenerator &rng, Player &operatePlayer, const Point spawnPosition, const ShrineEffect &shrineEffect)
+ShrineMessage ShrineEffectStavesRestoreCharges(DiabloGenerator &rng, Player &operatePlayer, const Point spawnPosition, const ShrineEffect &shrineEffect)
 {
-	const int addFraction = shrineEffect.param1;
-	const int subFraction = shrineEffect.param2;
+	const int restore = shrineEffect.param1;
 
-	if (addFraction != 0 || subFraction != 0) {
+	if (restore != 0) {
 		for (Item &item : PlayerItemsRange { *MyPlayer }) {
 			if (item._itype == ItemType::Staff) {
-				const int addCharges = PercentOrFraction(item._iMaxCharges, addFraction);
-				const int subCharges = PercentOrFraction(item._iMaxCharges, subFraction);
-				item._iCharges = std::clamp(item._iCharges + addCharges - subCharges, 0, item._iMaxCharges);
+				if (restore >= 100) {
+					item._iCharges = item._iMaxCharges;
+				} else {
+					const int addCharges = PercentModifier(item._iMaxCharges, restore);
+					item._iCharges = std::min(item._iCharges + addCharges, item._iMaxCharges);
+				}
 			}
 		}
 	}
@@ -479,20 +456,21 @@ ShrineMessage ShrineEffectStavesChargesChange(DiabloGenerator &rng, Player &oper
  * @param rng Unused
  * @param operatePlayer The player that activated the shrine
  * @param spawnPosition Unused
- * @param shrineEffect.param1 % (positive values) or fraction (negative values) of durability to add
- * @param shrineEffect.param2 % (positive values) or fraction (negative values) of durability to substract
+ * @param shrineEffect.param1 % (positive values) or inverse % (negative values) of durability to add
  * @return ShrineMessage::ShrineMessageDefault
  */
-ShrineMessage ShrineEffectItemsDurabilityChange(DiabloGenerator &rng, Player &operatePlayer, const Point spawnPosition, const ShrineEffect &shrineEffect)
+ShrineMessage ShrineEffectItemsRestoreDurability(DiabloGenerator &rng, Player &operatePlayer, const Point spawnPosition, const ShrineEffect &shrineEffect)
 {
-	const int addFraction = shrineEffect.param1;
-	const int subFraction = shrineEffect.param2;
+	const int restore = shrineEffect.param1;
 
-	if (addFraction != 0 || subFraction != 0) {
+	if (restore != 0) {
 		for (Item &item : PlayerItemsRange { *MyPlayer }) {
-			const int addDurability = PercentOrFraction(item._iMaxDur, addFraction);
-			const int subDurability = PercentOrFraction(item._iMaxDur, subFraction);
-			item._iDurability = std::clamp(item._iDurability + addDurability - subDurability, 0, item._iMaxDur);
+			if (restore >= 100) {
+				item._iDurability = item._iMaxDur;
+			} else {
+				const int addDurability = PercentModifier(item._iMaxDur, restore);
+				item._iDurability = std::min(item._iDurability + addDurability, item._iMaxDur);
+			}
 		}
 	}
 	return ShrineMessage::ShrineMessageDefault;
@@ -619,8 +597,9 @@ ShrineMessage ShrineEffectChangeSpellLevel(DiabloGenerator &rng, Player &operate
 				Stash.RefreshItemStatFlags();
 			}
 		}
+		return (spellLevelChange > 0) ? ShrineMessage::ShrineMessage1 : ShrineMessage::ShrineMessage3;
 	}
-	return ShrineMessage::ShrineMessageDefault;
+	return ShrineMessage::ShrineMessage2;
 }
 
 /**
@@ -645,7 +624,7 @@ ShrineMessage ShrineEffectManaBaseReduction(DiabloGenerator &rng, Player &operat
 
 	const int manaReduction = shrineEffect.param1;
 	if (manaReduction != 0) {
-		const Fixed26_6 penalty = Fixed26_6::fromRaw(PercentOrFraction(maxBase, manaReduction)); // manaReduction % of max base mana (>= 0)
+		const Fixed26_6 penalty = Fixed26_6::fromRaw(PercentModifier(maxBase, manaReduction)); // manaReduction % of max base mana (>= 0)
 
 		player._pMaxManaBase -= penalty; // will remain >= 0
 		player._pManaBase -= penalty;    // may go negative, allowed
@@ -670,15 +649,21 @@ ShrineMessage ShrineEffectRestoreLifeAndMana(DiabloGenerator &rng, Player &opera
 	Player &player = *MyPlayer;
 	const int lifeFraction = shrineEffect.param1;
 
-	if (lifeFraction != 0) {
-		const Fixed26_6 restore = Fixed26_6::fromRaw(PercentOrFraction(player._pMaxHP.raw(), lifeFraction));
+	if (lifeFraction >= 100) {
+		player._pHitPoints = player._pMaxHP;
+		player._pHPBase = player._pMaxHPBase;
+	} else if (lifeFraction != 0) {
+		const Fixed26_6 restore = Fixed26_6::fromRaw(PercentModifier(player._pMaxHP.raw(), lifeFraction));
 		player._pHitPoints = std::min(player._pHitPoints + restore, player._pMaxHP);
 		player._pHPBase = std::min(player._pHPBase + restore, player._pMaxHPBase);
 	}
 
 	const int manaFraction = shrineEffect.param2;
-	if (manaFraction != 0) {
-		const Fixed26_6 restore = Fixed26_6::fromRaw(PercentOrFraction(player._pMaxMana.raw(), manaFraction));
+	if (manaFraction >= 100) {
+		player._pMana = player._pMaxMana;
+		player._pManaBase = player._pMaxManaBase;
+	} else if (manaFraction != 0) {
+		const Fixed26_6 restore = Fixed26_6::fromRaw(PercentModifier(player._pMaxMana.raw(), manaFraction));
 		player._pMana = std::min(player._pMana + restore, player._pMaxMana);
 		player._pManaBase = std::min(player._pManaBase + restore, player._pMaxManaBase);
 	}
@@ -739,8 +724,9 @@ ShrineMessage ShrineEffectMagicAttributeChange(DiabloGenerator &rng, Player &ope
 	const int change = ValueFromInterval(rng, shrineEffect);
 	if (change != 0) {
 		ModifyPlrMag(*MyPlayer, change);
+		return (change > 0) ? ShrineMessage::ShrineMessage1 : ShrineMessage::ShrineMessage3;
 	}
-	return ShrineMessage::ShrineMessageDefault;
+	return ShrineMessage::ShrineMessage2;
 }
 
 /**
@@ -785,8 +771,8 @@ ShrineMessage ShrineEffectCreateLifeOrRejuvPotions(DiabloGenerator &rng, Player 
  * @param operatePlayer The player that activated the shrine
  * @param spawnPosition Unused
  * @param shrineEffect.spellId Spell that the player will cast
- * @param shrineEffect.param1 Damage multiplier per dungeon level
- * @param shrineEffect.param2 Damage add per dungeon level
+ * @param shrineEffect.param1 Spell level multiplier per level type
+ * @param shrineEffect.param2 Spell level add per level type
  * @return ShrineMessage::ShrineMessageDefault
  */
 ShrineMessage ShrineEffectOperatePlayerCastSpellFromPlayerTowardZero(DiabloGenerator &rng, Player &operatePlayer, const Point spawnPosition, const ShrineEffect &shrineEffect)
@@ -808,8 +794,8 @@ ShrineMessage ShrineEffectOperatePlayerCastSpellFromPlayerTowardZero(DiabloGener
  * @param operatePlayer The player that activated the shrine
  * @param spawnPosition Unused
  * @param shrineEffect.spellId Spell that the player will cast
- * @param shrineEffect.param1 Damage multiplier per dungeon level
- * @param shrineEffect.param2 Damage add per dungeon level
+ * @param shrineEffect.param1 Spell level multiplier per level type
+ * @param shrineEffect.param2 Spell level add per level type
  * @return ShrineMessage::ShrineMessageDefault
  */
 ShrineMessage ShrineEffectOtherPlayersCastSpellFromPlayerTowardZero(DiabloGenerator &rng, Player &operatePlayer, const Point spawnPosition, const ShrineEffect &shrineEffect)
@@ -837,8 +823,8 @@ ShrineMessage ShrineEffectOtherPlayersCastSpellFromPlayerTowardZero(DiabloGenera
  * @param operatePlayer The player that activated the shrine
  * @param spawnPosition Unused
  * @param shrineEffect.spellId Spell that the player will cast
- * @param shrineEffect.param1 Damage multiplier per dungeon level
- * @param shrineEffect.param2 Damage add per dungeon level
+ * @param shrineEffect.param1 Spell level multiplier per level type
+ * @param shrineEffect.param2 Spell level add per level type
  * @return ShrineMessage::ShrineMessageDefault
  */
 ShrineMessage ShrineEffectAllPlayersCastSpellFromPlayerTowardZero(DiabloGenerator &rng, Player &operatePlayer, const Point spawnPosition, const ShrineEffect &shrineEffect)
@@ -902,8 +888,9 @@ ShrineMessage ShrineEffectDexterityAttributeChange(DiabloGenerator &rng, Player 
 	const int change = ValueFromInterval(rng, shrineEffect);
 	if (change != 0) {
 		ModifyPlrDex(*MyPlayer, change);
+		return (change > 0) ? ShrineMessage::ShrineMessage1 : ShrineMessage::ShrineMessage3;
 	}
-	return ShrineMessage::ShrineMessageDefault;
+	return ShrineMessage::ShrineMessage2;
 }
 
 /**
@@ -920,8 +907,9 @@ ShrineMessage ShrineEffectStrengthAttributeChange(DiabloGenerator &rng, Player &
 	const int change = ValueFromInterval(rng, shrineEffect);
 	if (change != 0) {
 		ModifyPlrStr(*MyPlayer, change);
+		return (change > 0) ? ShrineMessage::ShrineMessage1 : ShrineMessage::ShrineMessage3;
 	}
-	return ShrineMessage::ShrineMessageDefault;
+	return ShrineMessage::ShrineMessage2;
 }
 
 /**
@@ -938,8 +926,9 @@ ShrineMessage ShrineEffectVitalityAttributeChange(DiabloGenerator &rng, Player &
 	const int change = ValueFromInterval(rng, shrineEffect);
 	if (change != 0) {
 		ModifyPlrVit(*MyPlayer, change);
+		return (change > 0) ? ShrineMessage::ShrineMessage1 : ShrineMessage::ShrineMessage3;
 	}
-	return ShrineMessage::ShrineMessageDefault;
+	return ShrineMessage::ShrineMessage2;
 }
 
 /**
@@ -992,22 +981,34 @@ ShrineMessage ShrineEffectPreferredAttributeChange(DiabloGenerator &rng, Player 
 	const int change = ValueFromInterval(rng, shrineEffect);
 	if (change != 0) {
 		const int half = change / 2;
-        const ClassAttributes &classAttributes = GetClassAttributes(player._pClass);
-        int const amount = (std::popcount(static_cast<uint8_t>(classAttributes.preferredCharacterAttributes)) == 1) ? change : half;
-        if (HasAnyOf(classAttributes.preferredCharacterAttributes, PreferredCharacterAttribute::Strength)) {
-            ModifyPlrStr(player, amount);
-        }
-        if (HasAnyOf(classAttributes.preferredCharacterAttributes, PreferredCharacterAttribute::Dexterity)) {
-            ModifyPlrDex(player, amount);
-        }
-        if (HasAnyOf(classAttributes.preferredCharacterAttributes, PreferredCharacterAttribute::Magic)) {
-            ModifyPlrMag(player, amount);
-        }
-        if (HasAnyOf(classAttributes.preferredCharacterAttributes, PreferredCharacterAttribute::Vitality)) {
-            ModifyPlrVit(player, amount);
-        }
+
+		switch (player._pClass) {
+		case HeroClass::Warrior:
+			ModifyPlrStr(player, change);
+			break;
+		case HeroClass::Rogue:
+			ModifyPlrDex(player, change);
+			break;
+		case HeroClass::Sorcerer:
+			ModifyPlrMag(player, change);
+			break;
+		case HeroClass::Barbarian:
+			ModifyPlrVit(player, change);
+			break;
+		case HeroClass::Monk:
+			ModifyPlrStr(player, change - half);
+			ModifyPlrDex(player, half);
+			break;
+		case HeroClass::Bard:
+			ModifyPlrDex(player, change - half);
+			ModifyPlrMag(player, half);
+			break;
+		default:
+			break;
+		}
+		return (change > 0) ? ShrineMessage::ShrineMessage1 : ShrineMessage::ShrineMessage3;
 	}
-	return ShrineMessage::ShrineMessageDefault;
+	return ShrineMessage::ShrineMessage2;
 }
 
 /**
@@ -1086,10 +1087,11 @@ ShrineMessage ShrineEffectGoldToExperience(DiabloGenerator &rng, Player &operate
 ShrineMessage ShrineEffectExperiencePerDungeonLevel(DiabloGenerator &rng, Player &operatePlayer, const Point spawnPosition, const ShrineEffect &shrineEffect)
 {
 	const int change = ValueFromInterval(rng, shrineEffect);
-	if (change != 0) {
+	if (change > 0) {
 		MyPlayer->addExperience(change * currlevel);
+		return ShrineMessage::ShrineMessage1;
 	}
-	return ShrineMessage::ShrineMessageDefault;
+	return ShrineMessage::ShrineMessage2;
 }
 
 /**
@@ -1139,8 +1141,8 @@ ShrineMessage ShrineEffectCastSpellTrap(DiabloGenerator &rng, Player &operatePla
  * @param operatePlayer The player that activated the shrine
  * @param spawnPosition The position of the shrine to use as the source position of the spell
  * @param shrineEffect.spellId Spell that the player will cast
- * @param shrineEffect.param1 Damage multiplier per dungeon level
- * @param shrineEffect.param2 Damage add per dungeon level
+ * @param shrineEffect.param1 Spell level multiplier per level type
+ * @param shrineEffect.param2 Spell level add per level type
  * @return ShrineMessage::ShrineMessageDefault
  */
 ShrineMessage ShrineEffectOperatePlayerCastSpellFromShrine(DiabloGenerator &rng, Player &operatePlayer, const Point spawnPosition, const ShrineEffect &shrineEffect)
@@ -1162,8 +1164,8 @@ ShrineMessage ShrineEffectOperatePlayerCastSpellFromShrine(DiabloGenerator &rng,
  * @param operatePlayer The player that activated the shrine
  * @param spawnPosition The position of the shrine to use as the source position of the spell
  * @param shrineEffect.spellId Spell that the player will cast
- * @param shrineEffect.param1 Damage multiplier per dungeon level
- * @param shrineEffect.param2 Damage add per dungeon level
+ * @param shrineEffect.param1 Spell level multiplier per level type
+ * @param shrineEffect.param2 Spell level add per level type
  * @return ShrineMessage::ShrineMessageDefault
  */
 ShrineMessage ShrineEffectOtherPlayersCastSpellFromShrine(DiabloGenerator &rng, Player &operatePlayer, const Point spawnPosition, const ShrineEffect &shrineEffect)
@@ -1191,8 +1193,8 @@ ShrineMessage ShrineEffectOtherPlayersCastSpellFromShrine(DiabloGenerator &rng, 
  * @param operatePlayer The player that activated the shrine
  * @param spawnPosition The position of the shrine to use as the source position of the spell
  * @param shrineEffect.spellId Spell that the player will cast
- * @param shrineEffect.param1 Damage multiplier per dungeon level
- * @param shrineEffect.param2 Damage add per dungeon level
+ * @param shrineEffect.param1 Spell level multiplier per level type
+ * @param shrineEffect.param2 Spell level add per level type
  * @return ShrineMessage::ShrineMessageDefault
  */
 ShrineMessage ShrineEffectAllPlayersCastSpellFromShrine(DiabloGenerator &rng, Player &operatePlayer, const Point spawnPosition, const ShrineEffect &shrineEffect)
@@ -1262,19 +1264,25 @@ ShrineMessage ShrineEffectBreakItemOrTakeGold(DiabloGenerator &rng, Player &oper
 	if (durabilityPercentDecrease != 0) {
 		for (auto &item : player.InvBody) {
 			if (!item.isEmpty() && rng.flipCoin(3)) {
-				if (item._iDurability != DUR_INDESTRUCTIBLE) {
-					if (item._iDurability > 0) {
-						item._iDurability = PercentOrFraction(item._iDurability, durabilityPercentDecrease);
-						broke = true;
-						break;
+				if (item._iDurability != DUR_INDESTRUCTIBLE && item._iDurability > 0) {
+					if (durabilityPercentDecrease >= 100) {
+						item._iDurability = 0;
+					} else {
+						item._iDurability = PercentModifier(item._iDurability, durabilityPercentDecrease);
 					}
+					//                  TODO: Check if the following lines are needed
+					//                    if (item._iDurability <= 0) {
+					//                        RemoveEquipment(player, INVLOC_HAND_LEFT, true);
+					//                    }
+					broke = true;
+					break;
 				}
 			}
 		}
 	}
 	if (!broke) {
 		if (goldDecrease != 0) {
-			TakePlrsMoney(PercentOrFraction(player._pGold, goldDecrease));
+			TakePlrsMoney(PercentModifier(player._pGold, goldDecrease));
 		}
 	}
 	return ShrineMessage::ShrineMessageDefault;
@@ -1282,10 +1290,11 @@ ShrineMessage ShrineEffectBreakItemOrTakeGold(DiabloGenerator &rng, Player &oper
 
 ShrineMessage OperateShrine(DiabloGenerator &rng, Player &operatePlayer, const Point shrinePosition, const ShrineData &shrineData)
 {
-    if (HasAnyOf(ShrineOperateFlag::DifferentSeedPlayer, shrineData.shrineOperateFlags)) {
-        rng.discardRandomValues(MyPlayerId);
-    }
+	if (HasAnyOf(shrineData.shrineOperateFlags, ShrineOperateFlag::DifferentSeedPlayer)) {
+		rng.discardRandomValues(MyPlayerId);
+	}
 	ShrineMessage shrineMessage = ShrineMessage::ShrineMessageDefault;
+	bool anyEffectExecuted = false;
 	for (size_t i = 0; i < MAX_SHRINE_EFFECTS; ++i) {
 		const ShrineEffect shrineEffect = shrineData.shrineEffect[i];
 		if (shrineEffect.typeFn == nullptr) {
@@ -1300,6 +1309,7 @@ ShrineMessage OperateShrine(DiabloGenerator &rng, Player &operatePlayer, const P
 				continue;
 			}
 		}
+		anyEffectExecuted = true;
 		const ShrineMessage lastShrineMessage = shrineEffect.typeFn(rng, operatePlayer, shrinePosition, shrineEffect);
 		if (lastShrineMessage != ShrineMessage::ShrineMessageDefault) {
 			shrineMessage = lastShrineMessage;
@@ -1307,6 +1317,9 @@ ShrineMessage OperateShrine(DiabloGenerator &rng, Player &operatePlayer, const P
 	}
 	if (shrineMessage != ShrineMessage::ShrineMessageDefault) {
 		return shrineMessage;
+	}
+	if (HasAnyOf(shrineData.shrineOperateFlags, ShrineOperateFlag::DefaultMessageVariesAffected)) {
+		return anyEffectExecuted ? ShrineMessage::ShrineMessage1 : ShrineMessage::ShrineMessage5;
 	}
 	return (&operatePlayer == MyPlayer) ? ShrineMessage::ShrineMessage1 : ShrineMessage::ShrineMessage5;
 }

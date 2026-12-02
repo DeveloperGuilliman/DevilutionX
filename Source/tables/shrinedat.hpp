@@ -40,12 +40,13 @@ enum class ShrineMessage : uint8_t {
 
 enum class ShrineOperateFlag : uint8_t {
 	// clang-format off
-	None = 0,
-	Crippling = 1 << 0,
-    UnavailableRandom = 1 << 1,
-    DifferentSeedPlayer = 1 << 2,
+        None = 0,
+        Crippling = 1 << 0,
+        UnavailableRandom = 1 << 1,
+        DifferentSeedPlayer = 1 << 2,
+        DefaultMessageVariesAffected = 1 << 3,
 
-	Last = DifferentSeedPlayer
+        Last = DefaultMessageVariesAffected
 	// clang-format on
 };
 use_enum_as_flags(ShrineOperateFlag);
