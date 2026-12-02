@@ -33,3 +33,8 @@ ShrineTown	Town	OperatePlayerCastSpellFromShrine	0	0	TownPortal	Activator							
 ShrineShimmering	Shimmering	RestoreLifeAndMana	0	100	Null	Activator											Any	DTYPE_TOWN	DTYPE_CRYPT		Spiritual energy is restored.				
 ShrineSolar	Solar	LocalHourAttributeChange	2	2	Null	Activator											Single	DTYPE_TOWN	DTYPE_CRYPT		You feel more agile.	You feel stronger.	You feel wiser.	You feel refreshed.	
 ShrineMurphys	Murphy's	BreakItemOrTakeGold	-200	-300	Null	Activator											Any	DTYPE_TOWN	DTYPE_CRYPT	Crippling	That which can break will.				
+ShrineThorny	Thorny	AllPlayersCastSpellFromPlayer	1	4	Reflect	All	RestoreLifeAndMana	50	0	Null	Others						Any	DTYPE_TOWN	DTYPE_CRYPT		Invisible thorns bloom where the cautious traveler walks				He who strikes the plants bleeds by his own hand
+ShrineClay	Clay	OperatePlayerCastSpellFromShrine	3	1	Golem	Activator											Any	DTYPE_TOWN	DTYPE_CRYPT		The earth itself rises to march				
+ShrineEmber	Ember	OperatePlayerCastSpellFromShrine	2	2	RingOfFire	All	CreateManaOrRejuvPotions	0	-1	Null	Activator						Any	DTYPE_TOWN	DTYPE_CRYPT		That which burns leaves it essence in the ashes				
+ShrineVanguard	Vanguard	ItemsRestoreDurability	100	0	Null	Others	StavesRestoreCharges	100	0	Null	Others						Multi	DTYPE_TOWN	DTYPE_CRYPT		A true smith sharpens the weapons of his brothers first				New temper enters your weapons
+ShrineTribute	Tribute	RandomAttributeChange	1	0	Null	Activator	RandomAttributeChange	2	1	Null	Activator						Any	DTYPE_TOWN	DTYPE_CRYPT		One measure for the giver, abundance for his brethren				Grace falls upon the companions of the humble
